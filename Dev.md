@@ -1,5 +1,4 @@
 ## How to Create Android Widget
-![alt](url)
 
 ### step 1: First you Design How you want the Widget to Look [it's Layout].   
 Store it in: `res/layout/simple_widget.xml`
@@ -119,3 +118,5 @@ android.add_resources = res
 android.add_src = src
 p4a.hook = p4a/hook.py
 ```
+
+![sample image](https://github.com/Fector101/wallpaper-carousel/blob/main/dev/Screenshot_2025-12-11-11-02-38-149_com.miui.home.jpg)

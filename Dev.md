@@ -204,17 +204,19 @@ def start_service():
     context = mActivity.getApplicationContext()
     service_name="Mydownloader"
     service_class=autoclass(context.getPackageName() + '.Service' + service_name.capitalize())
-    service.start(self.mActivity, "")
+    service.start(self.mActivity, "port number")
 ```
 ### Finally in your service file Promote it to a foreground service 
 Reduced boilerplate with [android-notify](https://github.com/Fector101/android_notify)
 ```py
 # ./services/mydownloader.py
 print("Entered Service File...")
-import time
+import time,os
 from jnius import autoclass
 from android_notify import Notification
 
+# get and see parameter from ui 
+Notification(title = os.environ.get('PYTHON_SERVICE_ARGUMENT', 'no arg')).send()
 
 BuildVersion = autoclass("android.os.Build$VERSION")
 ServiceInfo = autoclass("android.content.pm.ServiceInfo")
@@ -236,12 +238,8 @@ n1 = Notification(title="Running for 0h 0m 0s")
 n1.send()
 
 start = time.time()
-END_TIME = 6 * 3600
 while True:
     elapsed = time.time() - start
-    if elapsed >= END_TIME:
-        n1.updateTitle(f"Total runtime {fmt(elapsed)}")
-        break
     n1.updateTitle(f"Running for {fmt(elapsed)}")
     time.sleep(2)
 ```

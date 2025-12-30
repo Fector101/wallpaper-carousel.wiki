@@ -135,6 +135,12 @@ Things you'll need
 According to [p4a docs](https://github.com/kivy/kivy/wiki/Background-Service-using-P4A-android.service) we need to specify it's going to be a foreground service in `buildozer.spec`
 ```spec
 services = Mydownloader:./services/mydownloader.py:foreground
+
+# my package for notifications
+requirements = python3, kivy, pyjnius, android-notify==1.60.5.dev0
+
+# Add permission for notifications
+android.permissions = POST_NOTIFICATIONS
 ```
 
 ### 2. Automate adding Service Type in `AndroidManifest.xml`

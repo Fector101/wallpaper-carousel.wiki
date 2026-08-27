@@ -3,7 +3,7 @@
 | Source | When it fires | Status |
 |---|---|---|
 | **ConnectivityReceiver** (dynamic, registered from `main.py`) | App process alive + WiFi/data connects | Instant check |
-| **UpdateCheckWorker** (WorkManager) | Every 7 days, only when network available | Survives app kills |
+| **UpdateCheckWorker** (WorkManager) | Every 15 min, only when network available | Survives app kills |
 
 Both run **entirely in Java** — no Python needed for the check/notify.
 
@@ -21,9 +21,15 @@ Both run **entirely in Java** — no Python needed for the check/notify.
 - `update_checker.py` `handle_update_intent` — reads `action` extra; if `open_update`, navigates to the update screen via `_navigate_to_update_screen`
 - If app was killed, the tap's intent is picked up by `getIntent()` in `on_start`/`on_resume` instead
 
-## Scheduling (Python, once per launch)
+## Scheduling (one Java helper, called from Python on launch)
 
-`update_checker.py` `schedule_update_check` — `WorkManager.enqueueUniquePeriodicWork(WORK_TAG, KEEP, ...)` every 7 days with `NetworkType.CONNECTED` constraint. `KEEP` prevents duplicates across re-launches.
+- `WorkScheduler.java` — holds all WorkManager logic (Constraints, PeriodicWorkRequest, `enqueueUniquePeriodicWork`), avoiding jnius nested-class/covariant-return issues (`Constraints$Builder`, `PeriodicWorkRequest.Builder.build()` returning base `WorkRequest`).
+- `update_checker.py` `schedule_update_check` — calls `WorkScheduler.scheduleUpdateCheck(context)` once per launch. Work every 15 min with `NetworkType.CONNECTED` constraint. `ExistingPeriodicWorkPolicy.KEEP` prevents duplicates across re-launches.
+
+## Notes on receiver behavior
+
+- `ConnectivityReceiver.onReceive` does **no network pre-check** — it goes straight to the cooldown gate. If there's no real internet, the HTTP GET fails gracefully inside `fetchLatestVersion` (the initial `getActiveNetworkInfo()` check was removed: it falsely reported offline during the broadcast's brief transition window).
+- Adding a new Java class (`WorkScheduler.java`) requires a full rebuild; it's not covered by the adb-push source override.
 
 ## Test hooks (temp)
 
@@ -32,4 +38,4 @@ Both run **entirely in Java** — no Python needed for the check/notify.
 
 ## Key limitation
 
-The ConnectivityReceiver check itself (the HTTP/notify part) only runs while the app's process is alive due to dynamic registration — but the WorkManager worker covers the killed-app case at 7 days granularity, which is WorkManager's floor.
+The ConnectivityReceiver check itself (the HTTP/notify part) only runs while the app's process is alive due to dynamic registration — but the WorkManager worker covers the killed-app case at 15-min granularity, which is WorkManager's floor.

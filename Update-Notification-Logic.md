@@ -3,7 +3,7 @@
 | Source | When it fires | Status |
 |---|---|---|
 | **ConnectivityReceiver** (dynamic, registered from `main.py`) | App process alive + WiFi/data connects | Instant check |
-| **UpdateCheckWorker** (WorkManager) | Every 15 min, only when network available | Survives app kills |
+| **UpdateCheckWorker** (WorkManager) | Every 7 days, only when network available | Survives app kills |
 
 Both run **entirely in Java** — no Python needed for the check/notify.
 
@@ -23,7 +23,7 @@ Both run **entirely in Java** — no Python needed for the check/notify.
 
 ## Scheduling (Python, once per launch)
 
-`update_checker.py` `schedule_update_check` — `WorkManager.enqueueUniquePeriodicWork(WORK_TAG, KEEP, ...)` every 15 min with `NetworkType.CONNECTED` constraint. `KEEP` prevents duplicates across re-launches.
+`update_checker.py` `schedule_update_check` — `WorkManager.enqueueUniquePeriodicWork(WORK_TAG, KEEP, ...)` every 7 days with `NetworkType.CONNECTED` constraint. `KEEP` prevents duplicates across re-launches.
 
 ## Test hooks (temp)
 
@@ -32,4 +32,4 @@ Both run **entirely in Java** — no Python needed for the check/notify.
 
 ## Key limitation
 
-The ConnectivityReceiver check itself (the HTTP/notify part) only runs while the app's process is alive due to dynamic registration — but the WorkManager worker covers the killed-app case at 15-min granularity, which is WorkManager's floor.
+The ConnectivityReceiver check itself (the HTTP/notify part) only runs while the app's process is alive due to dynamic registration — but the WorkManager worker covers the killed-app case at 7 days granularity, which is WorkManager's floor.
